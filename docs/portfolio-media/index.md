@@ -94,6 +94,20 @@ the pixel size listed). No added text: the only words are rotere's own screen te
 | `rotere-promo-detail.png` | 1920 x 1200 | light background, black norns | close-up: the norns' screen end, the octagon's pixels big, the body running off the frame | Wide |
 | `rotere-promo-shapes.png` | 1920 x 1200 | light background | four screens as tiles: triangle, square, hexagon, octagon | Wide |
 
+### Video (`video/`, silent, 30 fps, H.264)
+
+| File | Size | Length | What happens | Slot |
+| --- | --- | --- | --- | --- |
+| `video/rotere-video-main.mp4` | 1920 x 1080 | 20 s | the whole norns on the warm grey, a slow push in to the screen, then back out. On screen: an empty hexagon spins, K2 drops eight balls one by one, they tumble, E1 turns the spin down through zero to reverse, K1 + E2 takes it to a square, K1 + E3 twists the walls open and the balls fall out, then it closes empty | Wide, Full |
+| `video/rotere-video-square.mp4` | 1080 x 1080 | 20 s | the same play-through, framed on the screen throughout | Cover (square crop) |
+| `video/rotere-video-loop.mp4` | 1920 x 1080 | 5 s | close on the screen, eight balls tumbling in the hexagon; the last 10 frames fade under the first, so it loops | Cover, Wide |
+
+No added text. The screen is the recording approach, not a screen capture: rotere runs in
+the offline harness, every 1/30 s of its own `redraw()` is rendered exactly as the stills are,
+then Remotion frames it in Grey Area's drawn norns. Compositions `rotere`, `rotere-square`
+and `rotere-loop` in `video/build/remotion/`. The shared `~/Github/demo-videos` setup lives
+on the Mac and is built round browser frames, so this has its own small Remotion project.
+
 ## How they were made
 
 The scripts are in `build/`:
@@ -110,15 +124,25 @@ The scripts are in `build/`:
    octagon into a hi-res folder.
 3. `python3 build/make.py <captures> <hi-res> <out>` lays out every file above.
 
+Video:
+
+1. `video/build/frames.lua` is the play-through, recorded with Weft's `screens.lua` (one
+   call log per frame, 600 of them), then `python3 video/build/render_frames.py <logs> <weft>/tools/norns-harness`
+   in the same Cairo 1.16 container.
+2. A blank-screen device: `shoot.mjs` with an all-zero frame (`DSF=6 THEMES=black`).
+3. `python3 video/build/prepare.py <logs> <blank device png> video/build/remotion` fills its `public/`.
+4. In `video/build/remotion`: `npm install`, `npx remotion browser ensure`, then
+   `npx remotion render src/index.ts rotere ../rotere-video-main.mp4 --codec=h264`
+   (and `rotere-square`, `rotere-loop`). `npm run studio` previews them.
+
 The balls' positions come from Lua's `math.random`, which differs between Linux and macOS,
 so a Mac run gives the same states with the balls elsewhere.
 
 ## Not captured, and why
 
 - **A photo of rotere on a real norns.** Can't be taken in the cloud; the device views are
-  Grey Area's drawn norns. A photo would be the strongest cover if one is wanted.
+  Grey Area's drawn norns. The maintainer is shooting some.
 - **A light theme for the screen.** norns' OLED has none (see above).
 - **Mobile views.** No mobile layout.
-- **Video.** Not asked for this time.
-- **Motion** (balls tumbling, a wall twisting open over time). Stills only; a GIF or video
-  would show it better.
+- **Sound.** The videos are silent, as asked; rotere is a sequencer, so with sound they
+  would say more. That needs a recording from a real norns.

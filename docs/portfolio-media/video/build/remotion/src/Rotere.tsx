@@ -55,24 +55,20 @@ const Norns: React.FC<{
 
 const ease = Easing.inOut(Easing.cubic);
 
-/** 20 s: the whole norns, a slow push in to the screen while it plays, then back out */
+/** 20 s: the light (Paper) norns, framed exactly as rotere-promo-cover.png (1280 x 854,
+ * the device 780 px wide, centred, 8 px above the middle), the screen playing, no camera
+ * move. public/cover-light.png is that cover's background, shadow and device with a blank
+ * screen, at 2x: render with --scale=2. */
+const COVER = { w: 1280, h: 854, device: { x: 250, y: 163.5, w: 780, h: 511 } };
 export const Main: React.FC = () => {
   const f = useCurrentFrame();
-  const t = interpolate(f, [0, 120, 210, 510, 580, 600], [0, 0, 1, 1, 0, 0], {
-    easing: ease,
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const wide = 1400;
-  const close = 1500 / GLASS.w;
+  const d = COVER.device;
   return (
     <AbsoluteFill style={{ backgroundColor: BG }}>
-      <Norns
-        width={wide * Math.pow(close / wide, t)}
-        focus={{ x: 0.5 + (SCREEN_CENTRE.x - 0.5) * t, y: 0.5 + (SCREEN_CENTRE.y - 0.5) * t }}
-        stage={{ w: 1920, h: 1080 }}
-        index={f + 1}
-      />
+      <Img src={staticFile("cover-light.png")} style={{ position: "absolute", inset: 0, width: COVER.w, height: COVER.h }} />
+      <div style={{ position: "absolute", left: d.x, top: d.y, width: d.w, height: d.h }}>
+        <Screen index={f + 1} />
+      </div>
     </AbsoluteFill>
   );
 };
